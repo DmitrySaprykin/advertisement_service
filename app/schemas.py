@@ -1,6 +1,33 @@
 from pydantic import BaseModel, Field
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
+
+class UserBase(BaseModel):
+    username: str
+    group: str = "user"
+
+class UserCreate(UserBase):
+    password: str
+
+class UserUpdate(BaseModel):
+    username: Optional[str] = None
+    password: Optional[str] = None
+    group: Optional[str] = None
+
+class UserResponse(UserBase):
+    id: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
 
 class AdvertisementBase(BaseModel):
     title: str
@@ -20,6 +47,7 @@ class AdvertisementUpdate(BaseModel):
 class AdvertisementResponse(AdvertisementBase):
     id: int
     created_at: datetime
+    owner_id: Optional[int] = None
 
     class Config:
         from_attributes = True
