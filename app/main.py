@@ -31,6 +31,19 @@ def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Username already registered")
     return crud.create_user(db=db, user=user)
 
+@app.get("/user", response_model=List[schemas.UserResponse])
+def get_all_users(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user)
+):
+    """Получение списка всех пользователей (только для админов)"""
+    if current_user.group != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin rights required"
+        )
+    return db.query(models.User).all()
+
 @app.get("/user/{user_id}", response_model=schemas.UserResponse)
 def get_user(user_id: int, db: Session = Depends(get_db)):
     db_user = crud.get_user(db, user_id)
@@ -47,6 +60,11 @@ def update_user(
 ):
     if current_user.group != "admin" and current_user.id != user_id:
         raise HTTPException(status_code=403, detail="Not enough permissions")
+    
+    # Запрещаем обычному пользователю менять свою группу
+    if current_user.group != "admin" and user.group is not None:
+        raise HTTPException(status_code=403, detail="Only admins can change group")
+    
     db_user = crud.update_user(db, user_id, user)
     if db_user is None:
         raise HTTPException(status_code=404, detail="User not found")

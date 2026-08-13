@@ -47,7 +47,7 @@ class AdvertisementUpdate(BaseModel):
 class AdvertisementResponse(AdvertisementBase):
     id: int
     created_at: datetime
-    owner_id: Optional[int] = None
+    owner_id: int
 
     class Config:
         from_attributes = True

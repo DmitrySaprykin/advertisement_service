@@ -1,5 +1,4 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
 from . import models, schemas, auth
 from datetime import datetime
 
@@ -9,6 +8,10 @@ def get_user(db: Session, user_id: int):
 
 def get_user_by_username(db: Session, username: str):
     return db.query(models.User).filter(models.User.username == username).first()
+
+def get_all_users(db: Session):
+    """Получение всех пользователей"""
+    return db.query(models.User).all()
 
 def create_user(db: Session, user: schemas.UserCreate):
     hashed_password = auth.get_password_hash(user.password)
@@ -60,7 +63,7 @@ def get_advertisements(db: Session, skip: int = 0, limit: int = 100, **filters):
     
     return query.offset(skip).limit(limit).all()
 
-def create_advertisement(db: Session, advertisement: schemas.AdvertisementCreate, owner_id: int = None):
+def create_advertisement(db: Session, advertisement: schemas.AdvertisementCreate, owner_id: int):
     db_advertisement = models.Advertisement(
         title=advertisement.title,
         description=advertisement.description,

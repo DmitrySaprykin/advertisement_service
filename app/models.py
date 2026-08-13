@@ -25,6 +25,6 @@ class Advertisement(Base):
     price = Column(Float, nullable=False)
     author = Column(String, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
-    owner_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False)  # Изменено на nullable=False
     
     owner = relationship("User", back_populates="advertisements")
